@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Invois — Auto Money Flow</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+:root{--red:#FE2C39;--coral:#FC826A;--grad:linear-gradient(120deg,#FC826A,#FE2C39)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse 90% 45% at 50% -8%,rgba(254,44,57,.28),transparent 70%),#000;color:#fff;font:15px/1.5 Poppins,system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding:24px 14px 60px}
+.bar{max-width:760px;margin:0 auto 16px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;font:700 14px Poppins,sans-serif;color:#fff;border:0;cursor:pointer;text-decoration:none;background:var(--grad);box-shadow:0 10px 30px -8px rgba(254,44,57,.9)}
+.btn.ghost{background:transparent;border:1px solid rgba(252,130,106,.6);box-shadow:none}
+.btn svg{width:17px;height:17px}
+.btn[disabled]{opacity:.6;cursor:wait}
+#paper{max-width:760px;margin:0 auto;background:#fff;color:#1b1214;border-radius:18px;overflow:hidden;box-shadow:0 30px 80px -20px rgba(254,44,57,.55)}
+.head{background:#000;background-image:radial-gradient(ellipse 80% 120% at 85% 0,rgba(254,44,57,.45),transparent 60%);padding:26px 28px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;color:#fff}
+.head img{width:210px;max-width:60%}
+.head .t{text-align:right}
+.head .t h1{margin:0;font-size:30px;font-weight:900;font-style:italic;letter-spacing:.04em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.head .t div{font-size:13px;color:#e9cfcb}
+.body{padding:26px 28px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:24px}
+.grid h3{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#b0272f}
+.grid p{margin:0;font-size:13.5px;line-height:1.6;word-break:break-word}
+.grid p b{font-size:15px}
+.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+.meta div{background:#fbf1f0;border-radius:12px;padding:10px 12px}
+.meta small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:#8a6f72}
+.meta b{font-size:13.5px}
+.st{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.st.pending{background:#fff4d6;color:#8a5a00}.st.valid{background:#dcfce9;color:#05683d}.st.invalid{background:#ffe1e3;color:#a1121c}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#8a6f72;padding:10px 8px;border-bottom:2px solid #1b1214}
+th:last-child,td:last-child{text-align:right}
+td{padding:12px 8px;border-bottom:1px solid #eee}
+td small{display:block;color:#8a6f72;font-size:12px}
+.tot{margin-left:auto;width:min(100%,300px);margin-top:14px}
+.tot div{display:flex;justify-content:space-between;padding:6px 8px;font-size:14px}
+.tot .g{color:#05683d}
+.tot .big{margin-top:6px;padding:12px 14px;border-radius:12px;background:#000;color:#fff;font-weight:800;font-size:18px}
+.tot .big b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:22px;font-style:italic;font-weight:900}
+.note{margin-top:24px;padding:14px 16px;border-radius:12px;border-left:4px solid var(--red);background:#fbf1f0;font-size:12.5px;color:#4b3a3c}
+.foot{padding:16px 28px;background:#faf6f5;font-size:11.5px;color:#8a6f72;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.msg{max-width:520px;margin:60px auto;text-align:center;color:#e9cfcb}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.meta{grid-template-columns:1fr 1fr}.head .t{text-align:left}.body,.head{padding:20px}}
+@media print{body{background:#fff;padding:0}.bar{display:none}#paper{box-shadow:none;border-radius:0;max-width:none}.head{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="bar" id="bar" hidden>
+  <button class="btn" id="dl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 4v12M6 11l6 6 6-6M4 20h16"/></svg>Muat Turun PDF</button>
+  <button class="btn ghost" onclick="window.print()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg>Cetak</button>
+  <a class="btn ghost" href="/">Kembali</a>
+</div>
+<div id="paper" hidden></div>
+<div class="msg" id="msg">Memuatkan invois…</div>
+
+<script>
+(async () => {
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const rm = n => 'RM' + Number(n).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const id = new URLSearchParams(location.search).get('id') || '';
+  let o;
+  try {
+    const r = await fetch('/api/invoice?id=' + encodeURIComponent(id));
+    const j = await r.json(); if (!j.ok) throw new Error(j.error); o = j.invoice;
+  } catch (e) { $('#msg').textContent = 'Invois tidak dijumpai. Sila semak link anda.'; return; }
+
+  const d = new Date(o.createdAt);
+  const date = d.toLocaleDateString('ms-MY', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'Asia/Kuala_Lumpur' });
+  const time = d.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kuala_Lumpur' });
+  const stTxt = { pending: 'Menunggu pengesahan', valid: 'Disahkan', invalid: 'Tidak sah' }[o.status] || o.status;
+  const disc = o.priceOriginal - o.amount;
+  document.title = 'Invois ' + o.invoiceNo + ' — Auto Money Flow';
+
+  $('#paper').innerHTML = `
+    <div class="head">
+      <img src="/assets/logo-amf.webp" alt="Auto Money Flow">
+      <div class="t"><h1>INVOIS</h1><div>${esc(o.invoiceNo)}</div></div>
+    </div>
+    <div class="body">
+      <div class="grid">
+        <div><h3>Daripada</h3><p><b>Auto Claude Digital System (ACDS)</b><br>Modul Auto Money Flow (AMF)<br>Telegram: @autoclaudeds</p></div>
+        <div><h3>Dibilkan kepada</h3><p><b>${esc(o.name)}</b><br>${esc(o.email)}<br>WhatsApp: ${esc(o.phone)}<br>Telegram: @${esc(o.telegram)}<br>${esc(o.address)}</p></div>
+      </div>
+      <div class="meta">
+        <div><small>Tarikh</small><b>${esc(date)}, ${esc(time)}</b></div>
+        <div><small>Cara bayaran</small><b>${o.method === 'bank' ? 'Bank Transfer (Maybank)' : 'QR DuitNow'}</b></div>
+        <div><small>Status</small><span class="st ${esc(o.status)}">${esc(stTxt)}</span></div>
+      </div>
+      <table>
+        <thead><tr><th>Perkara</th><th>Kuantiti</th><th>Harga</th></tr></thead>
+        <tbody><tr><td><b>${esc(o.item)}</b><small>Akses modul digital + channel Telegram</small></td><td>${o.qty}</td><td>${rm(o.priceOriginal)}</td></tr></tbody>
+      </table>
+      <div class="tot">
+        <div><span>Subjumlah</span><span>${rm(o.priceOriginal)}</span></div>
+        <div class="g"><span>Diskaun warga ACDS</span><span>- ${rm(disc)}</span></div>
+        <div class="big"><span>Jumlah</span><b>${rm(o.amount)}</b></div>
+      </div>
+      <div class="note">Invois ini dijana secara automatik dan telah dihantar kepada admin ACDS bersama resit pembayaran anda. Selepas pembayaran disahkan, anda akan di-invite ke channel Telegram Auto Money Flow melalui username <b>@${esc(o.telegram)}</b>.</div>
+    </div>
+    <div class="foot"><span>Terima kasih kerana memilih Auto Money Flow.</span><span>Ini adalah invois janaan komputer, tiada tandatangan diperlukan.</span></div>`;
+  $('#paper').hidden = false; $('#bar').hidden = false; $('#msg').hidden = true;
+
+  const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  $('#dl').addEventListener('click', async () => {
+    const b = $('#dl'), old = b.innerHTML; b.disabled = true; b.textContent = 'Menyediakan PDF…';
+    try {
+      if (!window.html2canvas) await load('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+      if (!window.jspdf) await load('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+      const el = $('#paper');
+      const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true, windowWidth: 800 });
+      const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+      const pw = 190, ph = canvas.height * pw / canvas.width;
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 10, 10, pw, Math.min(ph, 277));
+      pdf.save('Invois-' + o.invoiceNo + '.pdf');
+    } catch (e) { window.print(); }
+    finally { b.disabled = false; b.innerHTML = old; }
+  });
+})();
+</script>
+</body>
+</html>
